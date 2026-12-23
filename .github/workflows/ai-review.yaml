@@ -1,7 +1,7 @@
 name: AI review
 
 # The caller of examples/ai-review.yaml in leinardi/ai-code-review, on the version under test.
-# REVIEW_FAULTS and REVIEW_TIMEOUT are repository variables the tests set.
+# The REVIEW_* variables are repository variables the tests set.
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review, edited]
@@ -21,13 +21,16 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@94ca8ceb9f1bc99a612f9b13ce762a90455aa1fa
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@c7dc92fe33b3963741d3cb88800901eeacbee72d
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
+      model: ${{ vars.REVIEW_MODEL || 'opus' }}
+      max-changed-lines: ${{ fromJSON(vars.REVIEW_LIMIT || '4000') }}
       claude-timeout-minutes: ${{ fromJSON(vars.REVIEW_TIMEOUT || '20') }}
     secrets:
       app-private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
   # Optional: resolves the threads whose finding was fixed. Leave it out to resolve them by hand.
   resolve:
@@ -36,7 +39,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@94ca8ceb9f1bc99a612f9b13ce762a90455aa1fa
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@c7dc92fe33b3963741d3cb88800901eeacbee72d
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
