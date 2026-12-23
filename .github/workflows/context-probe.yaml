@@ -1,0 +1,68 @@
+name: Context probe
+
+# What a run can see, by trigger and by author: same-repository, fork and Dependabot pull requests.
+# It prints whether a secret is set, never its value, and never checks out pull-request code.
+on:
+  pull_request:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  context:
+    name: context (${{ github.event_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Report what this run can see
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HAS_ACTIONS_SECRET: ${{ secrets.PROBE_ACTIONS != '' }}
+          HAS_DEPENDABOT_SECRET: ${{ secrets.PROBE_DEPENDABOT != '' }}
+          HAS_APP_KEY: ${{ secrets.REVIEW_APP_PRIVATE_KEY != '' }}
+          HAS_APP_CLIENT_ID: ${{ vars.REVIEW_APP_CLIENT_ID != '' }}
+        run: |
+          set -euo pipefail
+          if gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/reactions" \
+            -f content=eyes >/dev/null; then
+            token=write
+          else
+            token="read-only"
+          fi
+          {
+            echo "| What | Value |"
+            echo "| --- | --- |"
+            echo "| Event | ${EVENT} |"
+            echo "| Actor | ${ACTOR} |"
+            echo "| Author | ${AUTHOR} (${AUTHOR_TYPE}) |"
+            echo "| Same repository | ${SAME_REPO} |"
+            echo "| Actions secret | ${HAS_ACTIONS_SECRET} |"
+            echo "| Dependabot secret | ${HAS_DEPENDABOT_SECRET} |"
+            echo "| App key | ${HAS_APP_KEY} |"
+            echo "| App Client ID variable | ${HAS_APP_CLIENT_ID} |"
+            echo "| GITHUB_TOKEN | ${token} |"
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+  # The condition the action plans to use for automatic reviews. It must be skipped on a fork.
+  automatic-review:
+    if: >-
+      github.event_name == 'pull_request_target'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && (
+        github.event.pull_request.user.type != 'Bot'
+        || github.event.pull_request.user.login == 'dependabot[bot]'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say so
+        run: echo "An automatic review would start here."
