@@ -4,7 +4,7 @@ name: AI review
 # The REVIEW_* variables are repository variables the tests set.
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, edited]
+    types: [opened, reopened, synchronize, ready_for_review, edited, closed]
   issue_comment:
     types: [created]
 
@@ -21,9 +21,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@2fe74bbb6dfe4affa3a0b9634f0695660e429dfe
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@526cf73941535cd668f539d5ce8b964b62834e5b
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
+      approve: ${{ vars.REVIEW_APPROVE == 'true' }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
       model: ${{ vars.REVIEW_MODEL || 'opus' }}
       max-changed-lines: ${{ fromJSON(vars.REVIEW_LIMIT || '4000') }}
@@ -39,7 +40,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@2fe74bbb6dfe4affa3a0b9634f0695660e429dfe
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@526cf73941535cd668f539d5ce8b964b62834e5b
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
