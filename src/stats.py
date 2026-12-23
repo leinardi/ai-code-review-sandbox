@@ -14,3 +14,8 @@ def last(values, count):
 def spread(values):
     """The largest value minus the smallest one."""
     return max(values) - min(values)
+
+
+def first(values, count):
+    """The first count values."""
+    return values[:count]
