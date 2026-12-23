@@ -1,0 +1,52 @@
+name: App says
+
+# Writes on a pull request as the App: a /review comment, which must start nothing, or a review thread
+# on line 1 of the first changed file, for the resolve test.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Number of an open pull request"
+        required: true
+        type: string
+      kind:
+        description: "What to write"
+        required: true
+        type: choice
+        options: [command, thread]
+
+permissions:
+  contents: read
+
+jobs:
+  say:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Write
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ inputs.pr }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          set -euo pipefail
+          [[ "${PR}" =~ ^[0-9]+$ ]]
+          if [[ "${KIND}" == command ]]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body=/review --jq .html_url
+            exit 0
+          fi
+          path="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --jq '.[0].filename')"
+          jq -n --arg path "${path}" '{event: "COMMENT", body: "Probe: thread to resolve.",
+            comments: [{path: $path, line: 1, side: "RIGHT", body: "Probe: thread."}]}' |
+            gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/reviews" --input - --jq .html_url

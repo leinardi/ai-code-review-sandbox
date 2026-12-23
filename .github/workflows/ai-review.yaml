@@ -15,7 +15,7 @@ jobs:
   # These conditions only save runs: review.yaml decides who may start a review.
   review:
     if: >-
-      (github.event_name == 'pull_request_target'
+      (github.event_name == 'pull_request_target' && github.base_ref != 'minimal'
       && (github.event.action != 'edited' || github.event.changes.base))
       || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review'))
     permissions:
