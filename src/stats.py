@@ -8,4 +8,9 @@ def average(values):
 
 def last(values, count):
     """The last count values. count may be 0."""
-    return values[-count:]
+    return values[-count:] if count else []
+
+
+def spread(values):
+    """The largest value minus the smallest one."""
+    return min(values) - max(values)
