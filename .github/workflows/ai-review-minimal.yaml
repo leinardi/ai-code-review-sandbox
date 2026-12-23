@@ -15,7 +15,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@feat/phase-0-wiring
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@94ca8ceb9f1bc99a612f9b13ce762a90455aa1fa
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
