@@ -1,0 +1,14 @@
+{
+  "name": "adversarial-review-loop",
+  "description": "Home of adversarial-review-loop: an adversarial review of each phase of a plan.",
+  "owner": {
+    "name": "Roberto Leinardi"
+  },
+  "plugins": [
+    {
+      "name": "adversarial-review-loop",
+      "source": "./",
+      "description": "Implement a plan phase by phase, each phase adversarially reviewed before the next."
+    }
+  ]
+}
