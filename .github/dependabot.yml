@@ -1,7 +1,18 @@
 version: 2
 
-# Only here to make Dependabot open a pull request: old-pin.yaml pins an outdated action on purpose.
+# Only here to make Dependabot open pull requests: old-pin.yaml pins an outdated action on purpose, and
+# rust/Cargo.lock has outdated versions, which are updated in the lock file alone.
 updates:
+  - package-ecosystem: "cargo"
+    directory: "/rust"
+    schedule:
+      interval: "monthly"
+    versioning-strategy: "lockfile-only"
+    groups:
+      cargo:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
