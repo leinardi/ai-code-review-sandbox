@@ -1,0 +1,11 @@
+name: Cache
+on: workflow_dispatch
+permissions: {}
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v7.0.1
+        with:
+          persist-credentials: false
