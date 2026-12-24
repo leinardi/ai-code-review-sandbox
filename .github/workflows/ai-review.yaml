@@ -1,7 +1,7 @@
 name: AI review
 
 # The caller of examples/ai-review.yaml in leinardi/ai-code-review, on the version under test.
-# The REVIEW_* variables are repository variables the tests set.
+# The settings are in .ai-code-review.yaml, so a test changes them with a commit to main.
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review, edited, closed]
@@ -21,18 +21,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@1b19e96ca3d4ceaa36e4dc132190bbacdcc552b9 # v0.8.0
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@ab47a684ea49efbe67c8f0942e39cd8d19ac54b5 # sandbox/settings
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
-      approve: ${{ vars.REVIEW_APPROVE == 'true' }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
-      strong-model: ${{ vars.REVIEW_MODEL || 'opus' }}
-      weak-model: sonnet
-      incremental-review: ${{ vars.REVIEW_INCREMENTAL || 'strong' }}
-      guidance-file: ${{ vars.REVIEW_GUIDANCE || '.agents/skills/adversarial-review/SKILL.md' }}
-      effort: ${{ vars.REVIEW_EFFORT || 'medium' }}
-      max-changed-lines: ${{ fromJSON(vars.REVIEW_LIMIT || '4000') }}
-      claude-timeout-minutes: ${{ fromJSON(vars.REVIEW_TIMEOUT || '20') }}
     secrets:
       app-private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
       claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -44,7 +36,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@1b19e96ca3d4ceaa36e4dc132190bbacdcc552b9 # v0.8.0
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@ab47a684ea49efbe67c8f0942e39cd8d19ac54b5 # sandbox/settings
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
