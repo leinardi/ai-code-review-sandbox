@@ -3,10 +3,8 @@
 import fcntl
 import json
 import os
-import tempfile
 import urllib.request
 
-LIMIT = 100
 TIMEOUT = 10
 
 
@@ -19,20 +17,9 @@ def load(path):
 
 
 def save(path, settings):
-    """Replaces the file in one step, so that a reader never sees half of it.
-
-    Raises ValueError when there are more than LIMIT settings.
-    """
-    if len(settings) > LIMIT:
-        raise ValueError("too many settings")
-    descriptor, name = tempfile.mkstemp(dir=os.path.dirname(path) or ".")
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-            json.dump(settings, file)
-        os.replace(name, path)
-    except BaseException:
-        os.unlink(name)
-        raise
+    """Replaces the file."""
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(settings, file)
 
 
 def change(path, name, value):
