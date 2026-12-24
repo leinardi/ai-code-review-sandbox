@@ -1,0 +1,21 @@
+name: Greet
+description: Greets somebody
+
+inputs:
+  who:
+    description: Whom to greet
+    required: true
+  language:
+    description: The language of the greeting
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        WHO: ${{ inputs.who }}
+        LANGUAGE: ${{ inputs.language }}
+      run: |
+        [[ -n "${WHO}" ]] || { echo "::error::who is missing"; exit 1; }
+        echo "Greet ${WHO}"

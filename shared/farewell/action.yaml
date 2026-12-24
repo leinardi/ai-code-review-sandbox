@@ -1,0 +1,17 @@
+name: Farewell
+description: Says goodbye to somebody
+
+inputs:
+  name:
+    description: Whom to greet
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+      run: |
+        [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
+        echo "Farewell ${NAME}"
