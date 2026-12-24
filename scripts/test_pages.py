@@ -13,6 +13,8 @@ class Pages(unittest.TestCase):
     def test_a_wrong_size(self):
         with self.assertRaises(ValueError):
             pages.pages([1], 0)
+        with self.assertRaises(ValueError):
+            pages.pages([1], -1)
 
 
 if __name__ == "__main__":
