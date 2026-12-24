@@ -50,7 +50,22 @@ class Cache(unittest.TestCase):
         with mock.patch.object(cache, "MAX_FILES", 2):
             for number in range(4):
                 cache.write(str(number), number)
-        self.assertEqual(len(os.listdir(cache.FOLDER)), 2)
+                path = os.path.join(cache.FOLDER, f"answer-{number}")
+                os.utime(path, (time.time() - 100 + number,) * 2)
+            cache.clear()
+        self.assertEqual(sorted(os.listdir(cache.FOLDER)), ["answer-2", "answer-3"])
+
+    def test_other_files_stay(self):
+        path = os.path.join(cache.FOLDER, "notes.txt")
+        with open(path, "w", encoding="utf-8") as file:
+            file.write("mine")
+        os.utime(path, (0, 0))
+        cache.clear()
+        self.assertTrue(os.path.exists(path))
+
+    def test_no_folder_yet(self):
+        with mock.patch.object(cache, "FOLDER", os.path.join(cache.FOLDER, "none")):
+            cache.clear()
 
 
 if __name__ == "__main__":
