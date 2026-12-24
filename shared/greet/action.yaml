@@ -5,6 +5,9 @@ inputs:
   name:
     description: Whom to greet
     required: true
+  style:
+    description: plain or loud
+    required: false
 
 runs:
   using: composite
@@ -12,6 +15,7 @@ runs:
     - shell: bash
       env:
         NAME: ${{ inputs.name }}
+        STYLE: ${{ inputs.style }}
       run: |
         [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
         echo "Greet ${NAME}"
