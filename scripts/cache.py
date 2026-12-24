@@ -3,7 +3,8 @@
 import json
 import os
 import time
-import urllib.request
+
+from net import open_url
 
 FOLDER = "cache"
 MAX_AGE = 300
@@ -14,7 +15,7 @@ def read(key):
     path = os.path.join(FOLDER, key)
     if not os.path.exists(path):
         return None
-    if time.time() - os.path.getmtime(path) < MAX_AGE:
+    if time.time() - os.path.getmtime(path) > MAX_AGE:
         return None
     with open(path, encoding="utf-8") as file:
         return json.load(file)
@@ -32,7 +33,10 @@ def get(url):
     key = url.rpartition("/")[2]
     answer = read(key)
     if answer is None:
-        with urllib.request.urlopen(url) as response:
-            answer = json.load(response)
+        try:
+            with open_url(url) as response:
+                answer = json.load(response)
+        except OSError:
+            return None
         write(key, answer)
     return answer
