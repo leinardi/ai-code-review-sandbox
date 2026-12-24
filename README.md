@@ -14,3 +14,5 @@ The results are recorded in ai-code-review's `docs/internal/brainstorm.md`.
 ## License
 
 [MIT](LICENSE)
+
+The folder rust/ has a small project.
