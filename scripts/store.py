@@ -46,3 +46,15 @@ def fetch(url):
     """The settings a server suggests."""
     with urllib.request.urlopen(url, timeout=TIMEOUT) as answer:
         return json.load(answer)
+
+
+def remove(path, name):
+    """Removes one setting, also while other workers change others. Says whether it was there."""
+    with open(f"{path}.lock", "w", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        settings = load(path)
+        if name not in settings:
+            return False
+        del settings[name]
+        save(path, settings)
+        return True
