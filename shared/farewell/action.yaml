@@ -5,6 +5,9 @@ inputs:
   name:
     description: Whom to greet
     required: true
+  tone:
+    description: The tone of the goodbye
+    required: false
 
 runs:
   using: composite
