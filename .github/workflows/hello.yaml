@@ -15,4 +15,4 @@ jobs:
         uses: leinardi/ai-code-review-sandbox/shared/farewell@v1
         with:
           name: World
-          tone: warm
+          tone: Goodbye
