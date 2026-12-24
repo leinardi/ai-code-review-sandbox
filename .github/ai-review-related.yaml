@@ -9,5 +9,9 @@ repositories:
       Composite actions and the reviewer itself. Look there when a workflow calls one of them, for its
       inputs and outputs.
     clone: on-demand
+  - repo: leinardi/ai-code-review-sandbox
+    why: >-
+      The shared actions in shared/, which workflows call by a version. They have tags such as v1.0.0,
+      and v1 for the newest one. Look there for the inputs that a version has.
   - repo: leinardi/this-does-not-exist
     why: Shows that the review goes on without a repository that cannot be read.
