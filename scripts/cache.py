@@ -3,38 +3,63 @@
 import hashlib
 import json
 import os
+import tempfile
 import time
 
 from net import open_url
 
 FOLDER = "cache"
 MAX_AGE = 300
+MAX_FILES = 100
 
 
 def read(key):
     """The kept answer, or None when there is none or it is too old."""
     path = os.path.join(FOLDER, key)
-    if not os.path.exists(path):
+    try:
+        if time.time() - os.path.getmtime(path) >= MAX_AGE:
+            return None
+    except OSError:
         return None
-    if time.time() - os.path.getmtime(path) >= MAX_AGE:
+    try:
+        with open(path, encoding="utf-8") as file:
+            return json.load(file)
+    except (OSError, ValueError):
         return None
-    with open(path, encoding="utf-8") as file:
-        return json.load(file)
 
 
 def write(key, answer):
     """Keeps an answer for the next MAX_AGE seconds."""
     os.makedirs(FOLDER, exist_ok=True)
-    with open(os.path.join(FOLDER, key), "w", encoding="utf-8") as file:
-        json.dump(answer, file)
+    descriptor, name = tempfile.mkstemp(dir=FOLDER, suffix=".tmp")
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+            json.dump(answer, file)
+        os.replace(name, os.path.join(FOLDER, key))
+    except BaseException:
+        os.unlink(name)
+        raise
+    clear()
+
+
+def _age(path):
+    """Seconds since the last change. Endless when another process has removed the file."""
+    try:
+        return time.time() - os.path.getmtime(path)
+    except OSError:
+        return float("inf")
 
 
 def clear():
-    """Removes the answers that are too old."""
-    for name in os.listdir(FOLDER):
-        path = os.path.join(FOLDER, name)
-        if time.time() - os.path.getmtime(path) < MAX_AGE:
-            os.remove(path)
+    """Removes the answers that are too old, and the oldest ones above MAX_FILES."""
+    ages = {name: _age(os.path.join(FOLDER, name)) for name in os.listdir(FOLDER)}
+    newest = sorted(ages, key=ages.get)
+    for position, name in enumerate(newest):
+        if ages[name] >= MAX_AGE or position >= MAX_FILES:
+            try:
+                os.remove(os.path.join(FOLDER, name))
+            except FileNotFoundError:
+                pass
 
 
 def get(url):
