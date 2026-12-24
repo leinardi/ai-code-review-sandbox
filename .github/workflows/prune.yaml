@@ -1,0 +1,20 @@
+name: Prune caches
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Prune old caches
+        uses: leinardi/gh-composite-actions/prune-caches@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
+        with:
+          prefix: "pre-commit|"
+          keep: 2
