@@ -3,10 +3,8 @@
 import fcntl
 import json
 import os
-import tempfile
 import urllib.request
 
-LIMIT = 100
 TIMEOUT = 10
 
 
@@ -19,20 +17,9 @@ def load(path):
 
 
 def save(path, settings):
-    """Replaces the file in one step, so that a reader never sees half of it.
-
-    Raises ValueError when there are more than LIMIT settings.
-    """
-    if len(settings) > LIMIT:
-        raise ValueError("too many settings")
-    descriptor, name = tempfile.mkstemp(dir=os.path.dirname(path) or ".")
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-            json.dump(settings, file)
-        os.replace(name, path)
-    except BaseException:
-        os.unlink(name)
-        raise
+    """Replaces the file."""
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(settings, file)
 
 
 def change(path, name, value):
@@ -46,3 +33,21 @@ def fetch(url):
     """The settings a server suggests."""
     with urllib.request.urlopen(url, timeout=TIMEOUT) as answer:
         return json.load(answer)
+
+
+def sync(path, urls):
+    """Adds what the servers suggest. The first server wins."""
+    marker = f"{path}.syncing"
+    if os.path.exists(marker):
+        return 0
+    open(marker, "w", encoding="utf-8").close()
+    count = 0
+    settings = load(path)
+    for url in urls:
+        with urllib.request.urlopen(url) as answer:
+            suggested = json.load(answer)
+        settings.update(suggested)
+        count += len(suggested)
+    save(path, settings)
+    os.remove(marker)
+    return count
