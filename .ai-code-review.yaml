@@ -1,4 +1,15 @@
-approve: false
+approve: true
+exclude:
+  - path: art/**
+    approve: true
+  - "!**/*.snap"
+guidance:
+  - docs/reviewing.md
+  - file: docs/python.md
+    paths: ["scripts/**"]
+instructions:
+  - text: Say in your summary that the Rust rules were read.
+    paths: ["rust/**"]
 models:
   strong: sonnet
 related:
