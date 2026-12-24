@@ -33,3 +33,8 @@ def fetch(url):
     """The settings a server suggests."""
     with urllib.request.urlopen(url, timeout=TIMEOUT) as answer:
         return json.load(answer)
+
+
+def names(path):
+    """The names of all settings, in order. Empty without a file."""
+    return sorted(load(path))
