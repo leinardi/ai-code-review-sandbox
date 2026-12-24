@@ -6,15 +6,17 @@ inputs:
     description: Whom to greet
     required: true
   tone:
-    description: The tone of the goodbye
+    description: What to say before the name
     required: false
+    default: Farewell
 
 runs:
   using: composite
   steps:
     - shell: bash
       env:
+        TONE: ${{ inputs.tone }}
         NAME: ${{ inputs.name }}
       run: |
         [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
-        echo "Farewell ${NAME}"
+        echo "${TONE} ${NAME}"
