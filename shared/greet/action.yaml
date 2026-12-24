@@ -2,7 +2,7 @@ name: Greet
 description: Greets somebody
 
 inputs:
-  name:
+  who:
     description: Whom to greet
     required: true
   language:
@@ -14,8 +14,8 @@ runs:
   steps:
     - shell: bash
       env:
-        NAME: ${{ inputs.name }}
+        WHO: ${{ inputs.who }}
         LANGUAGE: ${{ inputs.language }}
       run: |
-        [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
-        echo "Greet ${NAME}"
+        [[ -n "${WHO}" ]] || { echo "::error::who is missing"; exit 1; }
+        echo "Greet ${WHO}"
