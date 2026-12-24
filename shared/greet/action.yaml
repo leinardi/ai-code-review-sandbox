@@ -5,8 +5,8 @@ inputs:
   name:
     description: Whom to greet
     required: true
-  style:
-    description: plain or loud
+  language:
+    description: The language of the greeting
     required: false
 
 runs:
@@ -15,7 +15,7 @@ runs:
     - shell: bash
       env:
         NAME: ${{ inputs.name }}
-        STYLE: ${{ inputs.style }}
+        LANGUAGE: ${{ inputs.language }}
       run: |
         [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
         echo "Greet ${NAME}"
