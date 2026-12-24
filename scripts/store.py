@@ -9,9 +9,9 @@ TIMEOUT = 10
 
 
 def load(path):
-    """The settings, or an empty dict without a file."""
+    """The settings, or None without a file."""
     if not os.path.exists(path):
-        return {}
+        return None
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 
@@ -26,7 +26,7 @@ def change(path, name, value):
     """Changes one setting, also while other workers do the same."""
     with open(f"{path}.lock", "w", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        save(path, {**load(path), name: value})
+        save(path, {**(load(path) or {}), name: value})
 
 
 def fetch(url):
