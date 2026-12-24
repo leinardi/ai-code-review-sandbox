@@ -17,4 +17,3 @@ related:
       and v1 for the newest one. Look there for the inputs that a version has.
   - repo: leinardi/this-does-not-exist
     why: Shows that the review goes on without a repository that cannot be read.
-exclud: []
