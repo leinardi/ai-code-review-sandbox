@@ -15,26 +15,23 @@ def _digest(path):
 
 def _download(url, target, digest):
     part = f"{target}.part"
-    try:
-        with net.open_url(url) as source, open(part, "wb") as file:
-            shutil.copyfileobj(source, file)
-        if _digest(part) != digest:
-            raise ValueError(f"wrong checksum: {url}")
-        os.replace(part, target)
-    finally:
-        if os.path.exists(part):
-            os.unlink(part)
+    start = os.path.getsize(part) if os.path.exists(part) else 0
+    with net.open_url(url, start) as source, open(part, "ab") as file:
+        shutil.copyfileobj(source, file)
+    if _digest(part) != digest:
+        raise ValueError(f"wrong checksum: {url}")
+    os.replace(part, target)
 
 
 def update(server, folder):
     """Gets the files of the newest index. Returns the names of the new ones."""
     with net.open_url(f"{server}/index.json") as source:
         index = json.load(source)
-    new = [name for name in index if not os.path.exists(os.path.join(folder, name))]
-    for name in new:
-        _download(f"{server}/{name}", os.path.join(folder, name), index[name])
     path = os.path.join(folder, "index.json")
     with open(f"{path}.new", "w", encoding="utf-8") as file:
         json.dump(index, file)
     os.replace(f"{path}.new", path)
+    new = [name for name in index if not os.path.exists(os.path.join(folder, name))]
+    for name in new:
+        _download(f"{server}/{name}", os.path.join(folder, name), index[name])
     return new
