@@ -1,0 +1,17 @@
+name: Say hello
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Speak
+        uses: leinardi/ai-code-review-sandbox/shared/greet@v1.7.0
+        with:
+          name: World
