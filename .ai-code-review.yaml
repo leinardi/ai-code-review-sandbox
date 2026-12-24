@@ -1,4 +1,4 @@
-approve: false
+approve: true
 models:
   strong: sonnet
 related:
