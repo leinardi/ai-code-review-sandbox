@@ -16,5 +16,5 @@ jobs:
       - name: Prune old caches
         uses: leinardi/gh-composite-actions/prune-caches@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
         with:
-          prefix: "pre-commit|"
+          key-prefix: "pre-commit|"
           keep: 2
