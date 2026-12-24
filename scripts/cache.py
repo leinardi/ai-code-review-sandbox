@@ -1,5 +1,6 @@
 """Answers of the server, kept as files so that they are not fetched again."""
 
+import hashlib
 import json
 import os
 import time
@@ -15,7 +16,7 @@ def read(key):
     path = os.path.join(FOLDER, key)
     if not os.path.exists(path):
         return None
-    if time.time() - os.path.getmtime(path) < MAX_AGE:
+    if time.time() - os.path.getmtime(path) >= MAX_AGE:
         return None
     with open(path, encoding="utf-8") as file:
         return json.load(file)
@@ -28,9 +29,17 @@ def write(key, answer):
         json.dump(answer, file)
 
 
+def clear():
+    """Removes the answers that are too old."""
+    for name in os.listdir(FOLDER):
+        path = os.path.join(FOLDER, name)
+        if time.time() - os.path.getmtime(path) < MAX_AGE:
+            os.remove(path)
+
+
 def get(url):
     """The answer for a URL, from the cache while it is fresh."""
-    key = url.rpartition("/")[2]
+    key = hashlib.sha256(url.encode()).hexdigest()
     answer = read(key)
     if answer is None:
         try:
