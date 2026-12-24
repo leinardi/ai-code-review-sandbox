@@ -1,5 +1,7 @@
-# Read by the review from the default branch, see leinardi/ai-code-review.
-repositories:
+approve: false
+models:
+  strong: sonnet
+related:
   - repo: leinardi/make-common
     why: >-
       Makefile snippets that many repositories of this account share. The contract is the targets
