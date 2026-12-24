@@ -1,6 +1,7 @@
-approve: false
+approve: yes
 models:
   strong: sonnet
+  medium: haiku
 related:
   - repo: leinardi/make-common
     why: >-
