@@ -2,7 +2,7 @@ name: Farewell
 description: Says goodbye to somebody
 
 inputs:
-  name:
+  person:
     description: Whom to greet
     required: true
 
@@ -11,7 +11,7 @@ runs:
   steps:
     - shell: bash
       env:
-        NAME: ${{ inputs.name }}
+        PERSON: ${{ inputs.person }}
       run: |
-        [[ -n "${NAME}" ]] || { echo "::error::name is missing"; exit 1; }
-        echo "Farewell ${NAME}"
+        [[ -n "${PERSON}" ]] || { echo "::error::person is missing"; exit 1; }
+        echo "Farewell ${PERSON}"
