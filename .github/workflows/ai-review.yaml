@@ -21,13 +21,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@c28a9384c95e44e7010ff01f5a59fe6d375fc5f6
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@df549b20ea4a12c1dbc6295fe488d47c1229b589
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       approve: ${{ vars.REVIEW_APPROVE == 'true' }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
       strong-model: ${{ vars.REVIEW_MODEL || 'opus' }}
-      weak-model: haiku
+      weak-model: sonnet
       incremental-review: ${{ vars.REVIEW_INCREMENTAL || 'strong' }}
       guidance-file: ${{ vars.REVIEW_GUIDANCE || '.agents/skills/adversarial-review/SKILL.md' }}
       effort: ${{ vars.REVIEW_EFFORT || 'medium' }}
@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@c28a9384c95e44e7010ff01f5a59fe6d375fc5f6
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@df549b20ea4a12c1dbc6295fe488d47c1229b589
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
