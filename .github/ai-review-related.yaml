@@ -1,0 +1,13 @@
+# Read by the review from the default branch, see leinardi/ai-code-review.
+repositories:
+  - repo: leinardi/make-common
+    why: >-
+      Makefile snippets that many repositories of this account share. The contract is the targets
+      and variables each .mk file documents.
+  - repos: [leinardi/gh-composite-actions, leinardi/ai-code-review]
+    why: >-
+      Composite actions and the reviewer itself. Look there when a workflow calls one of them, for its
+      inputs and outputs.
+    clone: on-demand
+  - repo: leinardi/this-does-not-exist
+    why: Shows that the review goes on without a repository that cannot be read.
