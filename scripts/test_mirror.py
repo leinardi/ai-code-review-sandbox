@@ -19,3 +19,12 @@ def test_update(tmp_path):
     (tmp_path / "mirror").mkdir()
     assert mirror.update(url, tmp_path / "mirror") == ["a", "b"]
     assert (tmp_path / "mirror/b").read_bytes() == b"two"
+
+
+def test_resume(tmp_path):
+    url = serve(tmp_path / "server", {"a": b"one", "b": b"two"})
+    (tmp_path / "mirror").mkdir()
+    (tmp_path / "mirror/b.part").write_bytes(b"tw")
+    mirror.update(url, tmp_path / "mirror")
+    for part in (tmp_path / "mirrors").glob("*"):
+        assert part.read_bytes() in (b"one", b"two")
