@@ -11,12 +11,12 @@ instructions:
   - text: Say in your summary that the Rust rules were read.
     paths: ["rust/**"]
 review:
-  pause-after: 0
+  pause-after: 2
 skip:
   labels: [no-review]
   titles: [WIP]
 models:
-  strong: opus
+  strong: sonnet
 related:
   - repo: leinardi/make-common
     why: >-
