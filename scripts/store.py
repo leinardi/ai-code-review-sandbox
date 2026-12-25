@@ -1,6 +1,5 @@
 """Settings of the notifier, kept in a JSON file that several workers share."""
 
-import fcntl
 import json
 import os
 import tempfile
@@ -37,9 +36,7 @@ def save(path, settings):
 
 def change(path, name, value):
     """Changes one setting, also while other workers do the same."""
-    with open(f"{path}.lock", "w", encoding="utf-8") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        save(path, {**load(path), name: value})
+    save(path, {**load(path), name: value})
 
 
 def fetch(url):
