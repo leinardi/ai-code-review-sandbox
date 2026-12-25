@@ -4,7 +4,7 @@ name: AI review
 # The settings are in .ai-code-review.yaml, so a test changes them with a commit to main.
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, edited, closed]
+    types: [opened, reopened, synchronize, ready_for_review, edited, unlabeled, closed]
   issue_comment:
     types: [created]
 
@@ -16,12 +16,12 @@ jobs:
   review:
     if: >-
       (github.event_name == 'pull_request_target' && github.base_ref != 'minimal'
-      && (github.event.action != 'edited' || github.event.changes.base))
+      && (github.event.action != 'edited' || github.event.changes.base || github.event.changes.title))
       || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review'))
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@423e7366f66bfcd31239c257895401cbe0d01535 # sandbox/paths
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@9043e9defdbae4eac0a48f531570bc0017bc55ff # sandbox/skip
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@423e7366f66bfcd31239c257895401cbe0d01535 # sandbox/paths
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@9043e9defdbae4eac0a48f531570bc0017bc55ff # sandbox/skip
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}

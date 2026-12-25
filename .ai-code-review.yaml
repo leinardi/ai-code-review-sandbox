@@ -10,6 +10,11 @@ guidance:
 instructions:
   - text: Say in your summary that the Rust rules were read.
     paths: ["rust/**"]
+review:
+  pause-after: 2
+skip:
+  labels: [no-review]
+  titles: [WIP]
 models:
   strong: sonnet
 related:
