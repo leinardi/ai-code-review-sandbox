@@ -21,9 +21,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@2e6f5d2088537ec6e828161ac42a6cfc34ecf55d # sandbox/pilot-fixes
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@c07a48ac3e3616046f03d28d1ad59bb028f5d14c # main
     with:
-      app-client-id: Iv23liTestTestTestX
+      app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
     secrets:
       app-private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@2e6f5d2088537ec6e828161ac42a6cfc34ecf55d # sandbox/pilot-fixes
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@c07a48ac3e3616046f03d28d1ad59bb028f5d14c # main
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
