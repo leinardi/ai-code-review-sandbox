@@ -7,7 +7,6 @@ guidance:
   - docs/reviewing.md
   - file: docs/python.md
     paths: ["scripts/**"]
-  - docs/long.md
 instructions:
   - text: Say in your summary that the Rust rules were read.
     paths: ["rust/**"]
