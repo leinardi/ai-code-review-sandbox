@@ -5,8 +5,8 @@ name: AI review
 # The settings are in another file, see ai-code-review.yaml next to this one.
 on:
   pull_request_target:
-    # closed is for approvals only.
-    types: [opened, reopened, synchronize, ready_for_review, edited, closed]
+    # closed is for approvals only, and unlabeled for skip.labels in the settings.
+    types: [opened, reopened, synchronize, ready_for_review, edited, unlabeled, closed]
   issue_comment:
     types: [created]
 
