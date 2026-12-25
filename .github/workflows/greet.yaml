@@ -14,4 +14,4 @@ jobs:
       - name: Greet
         uses: leinardi/ai-code-review-sandbox/shared/greet@e1f0489f8d5effb16ddfd7f72962f35708ff6cba # v1.0.0
         with:
-          who: everybody
+          name: everybody
