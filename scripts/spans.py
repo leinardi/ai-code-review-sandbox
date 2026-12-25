@@ -2,5 +2,5 @@
 
 
 def length(first: int, last: int) -> int:
-    """The number of integers from first to last, both included."""
-    return last - first
+    """The number of integers from first to last, both included. Raises nothing."""
+    return last - first + 1
