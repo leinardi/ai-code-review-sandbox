@@ -1,0 +1,93 @@
+name: Publish
+description: >-
+  Posts the result of a review job as the App, once, on the commit that was reviewed.
+
+inputs:
+  app-client-id:
+    description: The client ID of the reviewer's GitHub App.
+    required: true
+  app-private-key:
+    description: The private key of the reviewer's GitHub App.
+    required: true
+  request:
+    description: The gate's request, as JSON.
+    required: true
+  review-result:
+    description: The review job's result (success, failure, cancelled or skipped).
+    required: true
+  plan:
+    description: The review job's plan, as JSON. Empty if it ended before making one.
+    required: true
+  meta:
+    description: What was reviewed, as JSON. Empty if the review job ended before that.
+    required: true
+  answer:
+    description: The checked answer, as JSON. Empty if there is none.
+    required: true
+  limit-resets:
+    description: When the Claude plan has usage again, if that is why the review failed.
+    required: true
+  stop-after-post:
+    description: Ends the run between posting and closing the command's record. For sandbox tests.
+    required: false
+    default: "false"
+
+outputs:
+  threads:
+    description: The review threads to resolve, as a JSON list of IDs.
+    value: ${{ steps.publish.outputs.threads || '[]' }}
+
+runs:
+  using: composite
+  steps:
+    # As they are now, on the default branch. Before the App token, whose permissions depend on them.
+    - name: Read the settings
+      id: settings
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN: ${{ github.action_path }}/../run.py
+      run: python3 -I "${RUN}" settings
+
+    # While nobody can say what the settings are (blocked), the App may be one without checks.
+    - name: Create the App token
+      id: app
+      continue-on-error: ${{ steps.settings.outputs.approve == 'blocked' }}
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-checks: ${{ steps.settings.outputs.approve != 'off' && 'write' || '' }}
+        permission-contents: read
+        permission-issues: write
+        permission-pull-requests: write
+
+    - name: Create an App token without checks
+      id: app-without-checks
+      if: steps.app.outcome == 'failure'
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: read
+        permission-issues: write
+        permission-pull-requests: write
+
+    - name: Publish
+      id: publish
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token || steps.app-without-checks.outputs.token }}
+        HAS_CHECKS: ${{ steps.app.outcome == 'success' }}
+        SETTINGS: ${{ steps.settings.outputs.settings }}
+        APP_SLUG: ${{ steps.app.outputs.app-slug || steps.app-without-checks.outputs.app-slug }}
+        REQUEST: ${{ inputs.request }}
+        REVIEW_RESULT: ${{ inputs.review-result }}
+        PLAN: ${{ inputs.plan }}
+        META: ${{ inputs.meta }}
+        ANSWER: ${{ inputs.answer }}
+        LIMIT_RESETS: ${{ inputs.limit-resets }}
+        STOP_AFTER_POST: ${{ inputs.stop-after-post }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        RUN: ${{ github.action_path }}/../run.py
+      run: python3 -I "${RUN}" publish

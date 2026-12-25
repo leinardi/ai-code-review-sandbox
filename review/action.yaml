@@ -1,0 +1,153 @@
+name: Review
+description: >-
+  Runs Claude Code on a folder of inert files, with tools that only read, and returns its answer as
+  JSON. It can neither run a command nor post anything.
+
+inputs:
+  claude-code-oauth-token:
+    description: The Claude Code OAuth token.
+    required: true
+  github-token:
+    description: A read-only token. claude-code-action needs one for its own access checks.
+    required: true
+  prompt:
+    description: The instructions. Content of a pull request belongs in the data folder instead.
+    required: true
+  data-dir:
+    description: The absolute path of the only folder Claude may read besides the workspace.
+    required: true
+  allowed-bots:
+    description: The gate's list, for claude-code-action's own check.
+    required: true
+  allow-fork:
+    description: Whether the gate authorised a review of a fork (true or false).
+    required: true
+  model:
+    description: The model.
+    required: false
+    default: opus
+  effort:
+    description: The effort level.
+    required: false
+    default: medium
+  mcp-config:
+    description: >-
+      The absolute path of the configuration for the tool that fetches a related repository of the
+      list, also at a tag. Without it, there is no such tool.
+    required: false
+    default: ""
+  max-turns:
+    description: The turn limit.
+    required: false
+    default: "120"
+
+outputs:
+  limit-resets:
+    description: >-
+      When the Claude plan has usage again, in seconds since 1970 (0 if unknown). Empty unless that
+      is why the review failed.
+    value: ${{ steps.explain.outputs.limit-resets }}
+  answer-file:
+    description: >-
+      The file with Claude's answer, as JSON that matches prompts/findings.schema.json. Nobody has
+      checked it for secrets yet, so never put its content in a variable: the log shows those.
+    value: ${{ steps.session.outputs.answer-file }}
+
+runs:
+  using: composite
+  steps:
+    # claude-code-action prints everything Claude reads when this is on.
+    - name: Refuse debug logging
+      shell: bash
+      run: |
+        if [[ "${RUNNER_DEBUG:-}" == 1 || "${ACTIONS_STEP_DEBUG:-}" == true ]]; then
+          echo "::error::Claude does not start with debug logging on: the log would show the code it reads."
+          exit 1
+        fi
+
+    # The flags are the isolation, and tests/isolation proves them against this file:
+    #   --restricted         file tools stay in the workspace and the data folder; no project settings
+    #   --tools              nothing that runs, writes or fetches
+    #   --permission-mode    whatever is not allowed is refused, without asking
+    #   --setting-sources    must not be empty: the action would then load every source
+    #   --mcp-config         one server of our own with one tool, if at all; --strict-mcp-config
+    #                        keeps out any other
+    - name: Prepare the arguments
+      id: arguments
+      shell: bash
+      env:
+        SCHEMA: ${{ github.action_path }}/../prompts/findings.schema.json
+        DATA_DIR: ${{ inputs.data-dir }}
+        MODEL: ${{ inputs.model }}
+        EFFORT: ${{ inputs.effort }}
+        MAX_TURNS: ${{ inputs.max-turns }}
+        MCP_CONFIG: ${{ inputs.mcp-config }}
+      run: |
+        set -euo pipefail
+        for value in "${DATA_DIR}" "${MODEL}" "${EFFORT}" "${MAX_TURNS}" "${MCP_CONFIG:-none}"; do
+          [[ "${value}" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "::error::Unexpected character in an input."; exit 1; }
+        done
+        schema="$(jq -c . "${SCHEMA}")"
+        [[ "${schema}" != *"'"* ]] || { echo "::error::The schema must not contain a single quote."; exit 1; }
+        {
+          echo "arguments<<END_OF_ARGUMENTS"
+          echo "--restricted"
+          echo "--tools Read,Grep,Glob"
+          echo "--permission-mode dontAsk"
+          echo "--strict-mcp-config"
+          if [[ -n "${MCP_CONFIG}" ]]; then
+            echo "--mcp-config ${MCP_CONFIG}"
+            echo "--allowedTools mcp__related__fetch"
+          fi
+          echo "--disable-slash-commands"
+          echo "--setting-sources user"
+          echo "--add-dir ${DATA_DIR}"
+          echo "--model ${MODEL}"
+          echo "--effort ${EFFORT}"
+          echo "--max-turns ${MAX_TURNS}"
+          echo "--json-schema '${schema}'"
+          echo "END_OF_ARGUMENTS"
+        } >>"${GITHUB_OUTPUT}"
+
+    # The pin also fixes the Claude Code version, so a bump has to pass the isolation test again. Not
+    # a release: since v1.0.298, claude-code-action keeps the job's token out of .git/config, which
+    # Claude can read. Go back to releases with the first one that has these commits.
+    - name: Run Claude
+      id: claude
+      uses: anthropics/claude-code-action@d5bb3f4e60fb9de377ffdd760488cd5aaa44232a # 23 commits after v1.0.298
+      env:
+        ACTIONS_STEP_DEBUG: "false"
+      with:
+        claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
+        github_token: ${{ inputs.github-token }}
+        prompt: ${{ inputs.prompt }}
+        claude_args: ${{ steps.arguments.outputs.arguments }}
+        allowed_bots: ${{ inputs.allowed-bots }}
+        allow_fork_prs: ${{ inputs.allow-fork }}
+        show_full_output: "false"
+        display_report: "false"
+
+    - name: Check the session
+      id: session
+      shell: bash
+      env:
+        EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        DATA_DIR: ${{ inputs.data-dir }}
+        MCP_CONFIG: ${{ inputs.mcp-config }}
+        RUN: ${{ github.action_path }}/../run.py
+      run: python3 -I "${RUN}" check-session
+
+    - name: Explain a failure
+      id: explain
+      if: failure() && steps.claude.outcome == 'failure'
+      shell: bash
+      env:
+        EXECUTION_FILE: ${{ runner.temp }}/claude-execution-output.json
+        RUN: ${{ github.action_path }}/../run.py
+      run: python3 -I "${RUN}" explain-failure
+
+    # It holds everything Claude read.
+    - name: Delete the transcript
+      if: always()
+      shell: bash
+      run: rm -f -- "${RUNNER_TEMP:?}/claude-execution-output.json"
