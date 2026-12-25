@@ -15,7 +15,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@98c2786591f15705ebecef00fa60cf5f95797169 # v1.1.0
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@f66344f0b533d171bb5f35a8ec9c51ef9ed59036 # main
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
