@@ -3,7 +3,7 @@
 
 def length(first: int, last: int) -> int:
     """The number of integers from first to last, both included."""
-    return last - first
+    return max(last - first - 1, 0)
 
 
 def middle(first: int, last: int) -> int:
