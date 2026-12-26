@@ -14,3 +14,8 @@ def tag(name):
 def key(name):
     """The name in key."""
     return name.strip().lower()
+
+
+def word(name):
+    """The name in word."""
+    return name.strip().lower()
