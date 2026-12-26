@@ -19,3 +19,8 @@ def key(name):
 def word(name):
     """The name in word."""
     return name.strip().lower()
+
+
+def last(name):
+    """The name in last."""
+    return name.strip().lower()
