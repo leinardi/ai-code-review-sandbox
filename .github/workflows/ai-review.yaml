@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: leinardi/ai-code-review/.github/workflows/review.yaml@4d21c65e717367e75d3c5e2e69e0947a1088137d # fix/round-states
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@e3f24c7556399180b7348c546e06d04368d5edce # v1.3.0
     with:
       app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
       sandbox-faults: ${{ vars.REVIEW_FAULTS }}
@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@4d21c65e717367e75d3c5e2e69e0947a1088137d # fix/round-states
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@e3f24c7556399180b7348c546e06d04368d5edce # v1.3.0
     with:
       pr: ${{ needs.review.outputs.pr }}
       app-slug: ${{ needs.review.outputs.app-slug }}
