@@ -9,3 +9,8 @@ def label(name):
 def tag(name):
     """The name in tag."""
     return name.strip().lower()
+
+
+def key(name):
+    """The name in key."""
+    return name.strip().lower()
